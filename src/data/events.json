@@ -1,0 +1,44 @@
+[
+  {
+    "src": "/events/festival-estivo.svg",
+    "title": "Festival Estivo — Main Stage",
+    "role": "audio",
+    "year": 2025,
+    "location": "Udine"
+  },
+  {
+    "src": "/events/club-night.svg",
+    "title": "Club Night — Live Session",
+    "role": "audio+luci",
+    "year": 2025,
+    "location": "Trieste"
+  },
+  {
+    "src": "/events/teatro-rassegna.svg",
+    "title": "Rassegna Teatrale",
+    "role": "luci",
+    "year": 2024,
+    "location": "Pordenone"
+  },
+  {
+    "src": "/events/tour-indie.svg",
+    "title": "Tour Indie — Residenza tecnica",
+    "role": "audio",
+    "year": 2024,
+    "location": "Nord Italia"
+  },
+  {
+    "src": "/events/piazza-live.svg",
+    "title": "Concerto in Piazza",
+    "role": "audio",
+    "year": 2023,
+    "location": "Gorizia"
+  },
+  {
+    "src": "/events/private-event.svg",
+    "title": "Evento Privato Corporate",
+    "role": "audio+luci",
+    "year": 2023,
+    "location": "Venezia"
+  }
+]

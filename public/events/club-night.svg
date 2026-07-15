@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1100" viewBox="0 0 900 1100">
+  <rect width="900" height="1100" fill="#1a1b20"/>
+  <g stroke="#d9a05b" stroke-opacity="0.55" stroke-width="4" stroke-linecap="round">
+    <line x1="69" y1="224" x2="69" y2="876"/>
+    <line x1="138" y1="356" x2="138" y2="744"/>
+    <line x1="207" y1="284" x2="207" y2="815"/>
+    <line x1="276" y1="243" x2="276" y2="856"/>
+    <line x1="346" y1="397" x2="346" y2="703"/>
+    <line x1="415" y1="286" x2="415" y2="814"/>
+    <line x1="484" y1="346" x2="484" y2="753"/>
+    <line x1="553" y1="461" x2="553" y2="638"/>
+    <line x1="623" y1="375" x2="623" y2="725"/>
+    <line x1="692" y1="328" x2="692" y2="771"/>
+    <line x1="761" y1="283" x2="761" y2="816"/>
+    <line x1="830" y1="457" x2="830" y2="642"/>
+  </g>
+  <text x="24" y="1076" font-family="Helvetica, Arial" font-size="15" letter-spacing="3" fill="#9a9ba1">CLUB NIGHT</text>
+</svg>

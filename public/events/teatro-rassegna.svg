@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="700" viewBox="0 0 900 700">
+  <rect width="900" height="700" fill="#1a1b20"/>
+  <g stroke="#d9a05b" stroke-opacity="0.55" stroke-width="4" stroke-linecap="round">
+    <line x1="69" y1="299" x2="69" y2="401"/>
+    <line x1="138" y1="281" x2="138" y2="419"/>
+    <line x1="207" y1="134" x2="207" y2="565"/>
+    <line x1="276" y1="143" x2="276" y2="556"/>
+    <line x1="346" y1="222" x2="346" y2="478"/>
+    <line x1="415" y1="236" x2="415" y2="464"/>
+    <line x1="484" y1="296" x2="484" y2="403"/>
+    <line x1="553" y1="261" x2="553" y2="438"/>
+    <line x1="623" y1="150" x2="623" y2="550"/>
+    <line x1="692" y1="153" x2="692" y2="546"/>
+    <line x1="761" y1="183" x2="761" y2="516"/>
+    <line x1="830" y1="232" x2="830" y2="467"/>
+  </g>
+  <text x="24" y="676" font-family="Helvetica, Arial" font-size="15" letter-spacing="3" fill="#9a9ba1">RASSEGNA TEATRALE</text>
+</svg>
