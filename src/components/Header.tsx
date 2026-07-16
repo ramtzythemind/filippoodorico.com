@@ -4,27 +4,31 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import ThemeToggle from "./ThemeToggle";
+import LangSwitcher from "./LangSwitcher";
+import type { Lang } from "@/i18n/config";
+import { getDict } from "@/i18n/dictionaries";
 
-const links = [
-  { href: "/", label: "Home" },
-  { href: "/chi-sono", label: "Chi sono" },
-  { href: "/portfolio", label: "Portfolio" },
-  { href: "/disponibilita", label: "Disponibilità" },
-  { href: "/contatti", label: "Contatti" },
-];
-
-export default function Header() {
+export default function Header({ lang }: { lang: Lang }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const t = getDict(lang);
+
+  const links = [
+    { href: `/${lang}`, label: t.nav.home },
+    { href: `/${lang}/chi-sono`, label: t.nav.about },
+    { href: `/${lang}/portfolio`, label: t.nav.portfolio },
+    { href: `/${lang}/disponibilita`, label: t.nav.availability },
+    { href: `/${lang}/contatti`, label: t.nav.contact },
+  ];
 
   return (
     <header className="site-header">
       <div className="container">
-        <Link href="/" className="logo" onClick={() => setOpen(false)}>
+        <Link href={`/${lang}`} className="logo" onClick={() => setOpen(false)}>
           Filippo Odorico<span>.</span>
         </Link>
 
-        <nav className={`main-nav${open ? " open" : ""}`} aria-label="Navigazione principale">
+        <nav className={`main-nav${open ? " open" : ""}`} aria-label="Menu">
           {links.map((l) => (
             <Link
               key={l.href}
@@ -39,10 +43,11 @@ export default function Header() {
         </nav>
 
         <div style={{ display: "flex", alignItems: "center", gap: "0.6rem" }}>
+          <LangSwitcher lang={lang} />
           <ThemeToggle />
           <button
             className="nav-burger"
-            aria-label="Apri menu"
+            aria-label="Menu"
             aria-expanded={open}
             onClick={() => setOpen(!open)}
           >

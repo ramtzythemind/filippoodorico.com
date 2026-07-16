@@ -1,30 +1,30 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import type { Lang } from "@/i18n/config";
+import { getDict } from "@/i18n/dictionaries";
 
 export type EventItem = {
   src: string;
   title: string;
-  role: "audio" | "luci" | "audio+luci";
+  /** "audio", "luci", "audio+luci" o un ruolo libero (es. "VJ") */
+  role: string;
   year: number;
   location: string;
 };
 
-const ROLE_LABEL: Record<EventItem["role"], string> = {
-  audio: "Fonico",
-  luci: "Luci",
-  "audio+luci": "Fonico + Luci",
-};
-
-const FILTERS = [
-  { key: "tutti", label: "Tutti" },
-  { key: "audio", label: "Audio" },
-  { key: "luci", label: "Luci" },
-] as const;
-
-export default function Gallery({ events }: { events: EventItem[] }) {
+export default function Gallery({ events, lang }: { events: EventItem[]; lang: Lang }) {
+  const t = getDict(lang).portfolio;
   const [filter, setFilter] = useState<string>("tutti");
   const [openIndex, setOpenIndex] = useState<number | null>(null);
+
+  const roleLabel = (role: string) => t.roles[role] ?? role;
+
+  const filters = [
+    { key: "tutti", label: t.filterAll },
+    { key: "audio", label: t.filterAudio },
+    { key: "luci", label: t.filterLights },
+  ];
 
   const visible = events.filter(
     (e) => filter === "tutti" || e.role === filter || e.role === "audio+luci"
@@ -59,8 +59,8 @@ export default function Gallery({ events }: { events: EventItem[] }) {
 
   return (
     <>
-      <div className="filter-bar" role="group" aria-label="Filtra per ruolo">
-        {FILTERS.map((f) => (
+      <div className="filter-bar" role="group" aria-label={t.ariaFilter}>
+        {filters.map((f) => (
           <button
             key={f.key}
             className={`filter-btn${filter === f.key ? " active" : ""}`}
@@ -83,7 +83,7 @@ export default function Gallery({ events }: { events: EventItem[] }) {
             role="button"
             tabIndex={0}
             onKeyDown={(e) => e.key === "Enter" && setOpenIndex(i)}
-            aria-label={`Apri ${ev.title}`}
+            aria-label={`${t.ariaOpen} ${ev.title}`}
           >
             <figure>
               <img src={ev.src} alt={ev.title} loading="lazy" decoding="async" />
@@ -91,7 +91,7 @@ export default function Gallery({ events }: { events: EventItem[] }) {
             <div className="event-meta">
               <h3>{ev.title}</h3>
               <div className="event-sub">
-                <span className="role-badge">{ROLE_LABEL[ev.role]}</span>
+                <span className="role-badge">{roleLabel(ev.role)}</span>
                 <span>{ev.year}</span>
                 <span>{ev.location}</span>
               </div>
@@ -108,15 +108,15 @@ export default function Gallery({ events }: { events: EventItem[] }) {
           aria-label={current.title}
           onClick={(e) => e.target === e.currentTarget && close()}
         >
-          <button className="lightbox-close" onClick={close} aria-label="Chiudi">
+          <button className="lightbox-close" onClick={close} aria-label={t.ariaClose}>
             ✕
           </button>
           {visible.length > 1 && (
             <>
-              <button className="lightbox-nav prev" onClick={() => step(-1)} aria-label="Precedente">
+              <button className="lightbox-nav prev" onClick={() => step(-1)} aria-label={t.ariaPrev}>
                 ←
               </button>
-              <button className="lightbox-nav next" onClick={() => step(1)} aria-label="Successiva">
+              <button className="lightbox-nav next" onClick={() => step(1)} aria-label={t.ariaNext}>
                 →
               </button>
             </>
@@ -125,7 +125,7 @@ export default function Gallery({ events }: { events: EventItem[] }) {
             <img src={current.src} alt={current.title} />
             <figcaption>
               <strong>{current.title}</strong>
-              {ROLE_LABEL[current.role]} · {current.year} · {current.location}
+              {roleLabel(current.role)} · {current.year} · {current.location}
             </figcaption>
           </figure>
         </div>

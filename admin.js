@@ -1,16 +1,4 @@
-#!/usr/bin/env node
-/**
- * CLI per gestire le date occupate su Supabase.
- *
- * Uso:
- *   node admin.js list
- *   node admin.js add 2026-08-01 2026-08-03 "Festival X"
- *   node admin.js add 2026-08-10                (data singola, senza nota)
- *   node admin.js remove 2026-08-01             (rimuove le prenotazioni che includono quel giorno)
- *   node admin.js remove <id>                   (rimuove per id)
- *
- * Richiede un file .env con SUPABASE_SERVICE_ROLE_KEY e NEXT_PUBLIC_SUPABASE_URL.
- */
+
 
 import { createClient } from "@supabase/supabase-js";
 import { existsSync } from "node:fs";

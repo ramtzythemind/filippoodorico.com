@@ -2,12 +2,8 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { getSupabase, expandBusyDays, toISODate } from "@/lib/supabase";
-
-const DOW = ["Lun", "Mar", "Mer", "Gio", "Ven", "Sab", "Dom"];
-const MONTHS = [
-  "Gennaio", "Febbraio", "Marzo", "Aprile", "Maggio", "Giugno",
-  "Luglio", "Agosto", "Settembre", "Ottobre", "Novembre", "Dicembre",
-];
+import type { Lang } from "@/i18n/config";
+import { getDict } from "@/i18n/dictionaries";
 
 /** Griglia dei giorni del mese, con padding per iniziare da lunedì. */
 export function monthGrid(year: number, month: number) {
@@ -23,7 +19,26 @@ export function monthGrid(year: number, month: number) {
   return cells;
 }
 
-export default function Calendar() {
+/** Nome del mese nella lingua richiesta, es. "luglio 2026". */
+export function monthTitle(lang: string, year: number, month: number): string {
+  const s = new Intl.DateTimeFormat(lang, { month: "long", year: "numeric" }).format(
+    new Date(year, month, 1)
+  );
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
+/** Iniziali dei giorni della settimana (lun→dom) nella lingua richiesta. */
+export function weekDays(lang: string): string[] {
+  const fmt = new Intl.DateTimeFormat(lang, { weekday: "short" });
+  // 5 gennaio 2026 è un lunedì
+  return Array.from({ length: 7 }, (_, i) => {
+    const s = fmt.format(new Date(2026, 0, 5 + i)).replace(".", "");
+    return s.charAt(0).toUpperCase() + s.slice(1);
+  });
+}
+
+export default function Calendar({ lang }: { lang: Lang }) {
+  const t = getDict(lang).availability;
   const today = useMemo(() => new Date(), []);
   const [year, setYear] = useState(today.getFullYear());
   const [month, setMonth] = useState(today.getMonth());
@@ -63,16 +78,14 @@ export default function Calendar() {
     <div>
       <div className="calendar">
         <div className="calendar-head">
-          <h2>
-            {MONTHS[month]} {year}
-          </h2>
+          <h2>{monthTitle(lang, year, month)}</h2>
           <div className="cal-nav">
-            <button onClick={() => move(-1)} aria-label="Mese precedente">←</button>
-            <button onClick={() => move(1)} aria-label="Mese successivo">→</button>
+            <button onClick={() => move(-1)} aria-label={t.prevMonth}>←</button>
+            <button onClick={() => move(1)} aria-label={t.nextMonth}>→</button>
           </div>
         </div>
         <div className="calendar-grid">
-          {DOW.map((d) => (
+          {weekDays(lang).map((d) => (
             <span key={d} className="cal-dow">{d}</span>
           ))}
           {cells.map(({ date, inMonth }) => {
@@ -90,7 +103,7 @@ export default function Calendar() {
               <span
                 key={iso}
                 className={classes}
-                aria-label={`${iso}: ${busy.has(iso) ? "occupato" : "libero"}`}
+                aria-label={`${iso}: ${busy.has(iso) ? t.busy : t.free}`}
               >
                 {date.getDate()}
               </span>
@@ -100,19 +113,13 @@ export default function Calendar() {
       </div>
 
       <div className="cal-legend">
-        <span><i className="busy-swatch" /> Occupato</span>
-        <span><i /> Libero</span>
+        <span><i className="busy-swatch" /> {t.busy}</span>
+        <span><i /> {t.free}</span>
       </div>
 
-      {status === "loading" && <p className="cal-status">Carico le disponibilità…</p>}
-      {status === "unconfigured" && (
-        <p className="cal-status">
-          Calendario non ancora collegato — configura Supabase per vedere le date occupate.
-        </p>
-      )}
-      {status === "error" && (
-        <p className="cal-status">Impossibile caricare le disponibilità in questo momento.</p>
-      )}
+      {status === "loading" && <p className="cal-status">{t.loading}</p>}
+      {status === "unconfigured" && <p className="cal-status">{t.unconfigured}</p>}
+      {status === "error" && <p className="cal-status">{t.error}</p>}
     </div>
   );
 }

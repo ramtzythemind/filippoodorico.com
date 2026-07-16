@@ -8,6 +8,14 @@ disponibilità.
 Disponibilità `/disponibilita` · Contatti `/contatti` · Admin `/admin`
 (non linkata, protetta da login).
 
+**Lingue:** il sito è in 4 lingue — italiano, inglese, tedesco, olandese —
+con URL prefissati (`/it/...`, `/en/...`, `/de/...`, `/nl/...`). Alla prima
+visita un popup propone la scelta (preselezionando la lingua del browser);
+poi la preferenza è ricordata (cookie) e si cambia dallo switcher nell'header.
+Le traduzioni sono scritte a mano in `src/i18n/dictionaries.ts`: per
+correggere un testo modifica quel file (stessa chiave in tutte le lingue).
+La pagina admin resta solo in italiano.
+
 ---
 
 ## Avvio in locale

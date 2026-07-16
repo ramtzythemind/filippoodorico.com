@@ -13,14 +13,15 @@
   --text-3: #9b9da3;
   --line: rgba(23, 24, 28, 0.1);
   --line-strong: rgba(23, 24, 28, 0.22);
-  --accent: #a3611f;
-  --accent-soft: rgba(163, 97, 31, 0.09);
-  --busy: rgba(163, 97, 31, 0.16);
-  --busy-text: #a3611f;
+  --accent: #3d5a80;
+  --accent-soft: rgba(61, 90, 128, 0.08);
+  --busy: rgba(61, 90, 128, 0.14);
+  --busy-text: #3d5a80;
   --shadow: 0 1px 2px rgba(23, 24, 28, 0.04), 0 8px 32px rgba(23, 24, 28, 0.06);
 
-  --font-heading: var(--font-grotesk), sans-serif;
-  --font-body: var(--font-inter), sans-serif;
+  /* Helvetica nativa per tutto il sito: minimale, zero webfont da scaricare */
+  --font-heading: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-body: "Helvetica Neue", Helvetica, Arial, sans-serif;
 
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --radius: 4px;
@@ -39,10 +40,10 @@
   --text-3: #6f7076;
   --line: rgba(255, 255, 255, 0.08);
   --line-strong: rgba(255, 255, 255, 0.2);
-  --accent: #d9a05b;
-  --accent-soft: rgba(217, 160, 91, 0.1);
-  --busy: rgba(217, 160, 91, 0.18);
-  --busy-text: #d9a05b;
+  --accent: #93b3d4;
+  --accent-soft: rgba(147, 179, 212, 0.1);
+  --busy: rgba(147, 179, 212, 0.16);
+  --busy-text: #93b3d4;
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.2), 0 8px 32px rgba(0, 0, 0, 0.28);
 
   color-scheme: dark;
@@ -1147,6 +1148,129 @@ input, textarea {
 
 .site-footer a:hover {
   color: var(--text);
+}
+
+/* ---------- switcher lingua ---------- */
+
+.lang-switcher {
+  position: relative;
+}
+
+.lang-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  height: 36px;
+  padding: 0 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--text-2);
+  transition: color 0.25s var(--ease), border-color 0.25s var(--ease);
+}
+
+.lang-btn:hover,
+.lang-btn[aria-expanded="true"] {
+  color: var(--text);
+  border-color: var(--line-strong);
+}
+
+.lang-menu {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  right: 0;
+  min-width: 150px;
+  list-style: none;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 0.35rem;
+  animation: fade-in 0.2s var(--ease);
+  z-index: 60;
+}
+
+.lang-menu button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 0.55rem 0.8rem;
+  font-size: 0.85rem;
+  color: var(--text-2);
+  border-radius: 3px;
+  transition: background-color 0.2s var(--ease), color 0.2s var(--ease);
+}
+
+.lang-menu button:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.lang-menu button.current {
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* ---------- popup scelta lingua (prima visita) ---------- */
+
+.lang-popup {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+  background: color-mix(in srgb, var(--bg) 72%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  animation: fade-in 0.3s var(--ease);
+}
+
+.lang-popup-card {
+  width: min(420px, 100%);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 2.25rem 2rem;
+  text-align: center;
+}
+
+.lang-popup-card .kicker {
+  justify-content: center;
+}
+
+.lang-popup-card .kicker::before {
+  display: none;
+}
+
+.lang-popup-card h2 {
+  font-size: 1.4rem;
+  margin-bottom: 1.5rem;
+}
+
+.lang-popup-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+}
+
+.lang-popup-options .btn {
+  justify-content: center;
+}
+
+.lang-popup-note {
+  margin-top: 1.25rem;
+  font-size: 0.78rem;
+  color: var(--text-3);
+}
+
+@media (max-width: 420px) {
+  .lang-popup-options {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* ---------- micro-animazioni reveal ---------- */
