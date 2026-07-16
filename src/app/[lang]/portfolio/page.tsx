@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Reveal from "@/components/Reveal";
 import Gallery, { type EventItem } from "@/components/Gallery";
 import events from "@/data/events.json";
-import { altLanguages, type Lang } from "@/i18n/config";
+import { pageAlternates, pageOpenGraph, type Lang } from "@/i18n/config";
 import { getDict } from "@/i18n/dictionaries";
 
 export async function generateMetadata({
@@ -15,7 +15,8 @@ export async function generateMetadata({
   return {
     title: t.meta.portfolioTitle,
     description: t.meta.portfolioDesc,
-    alternates: { languages: altLanguages("/portfolio") },
+    alternates: pageAlternates(lang, "/portfolio"),
+    openGraph: pageOpenGraph(lang, "/portfolio", t.meta.portfolioTitle, t.meta.portfolioDesc),
   };
 }
 

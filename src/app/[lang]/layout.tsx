@@ -3,7 +3,7 @@ import { Analytics } from "@vercel/analytics/next";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import LanguagePopup from "@/components/LanguagePopup";
-import { LOCALES, SITE_URL, altLanguages, type Lang } from "@/i18n/config";
+import { LOCALES, SITE_URL, pageAlternates, pageOpenGraph, type Lang } from "@/i18n/config";
 import { getDict } from "@/i18n/dictionaries";
 import "../globals.css";
 
@@ -27,17 +27,17 @@ export async function generateMetadata({
       template: "%s — Filippo Odorico",
     },
     description: dict.meta.siteDesc,
-    alternates: {
-      canonical: `${SITE_URL}/${lang}`,
-      languages: altLanguages(""),
-    },
-    openGraph: {
-      type: "website",
-      locale: { it: "it_IT", en: "en_US", de: "de_DE", nl: "nl_NL" }[lang],
-      url: `${SITE_URL}/${lang}`,
-      siteName: "Filippo Odorico",
+    alternates: pageAlternates(lang, ""),
+    openGraph: pageOpenGraph(lang, "", dict.meta.siteTitle, dict.meta.siteDesc),
+    twitter: {
+      card: "summary",
       title: dict.meta.siteTitle,
       description: dict.meta.siteDesc,
+    },
+    robots: {
+      index: true,
+      follow: true,
+      googleBot: { index: true, follow: true, "max-image-preview": "large" },
     },
   };
 }
@@ -61,10 +61,22 @@ export default async function RootLayout({
   params: Promise<{ lang: string }>;
 }) {
   const lang = (await params).lang as Lang;
+  const personLd = {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    name: "Filippo Odorico",
+    jobTitle: "Sound Engineer & Light Designer",
+    url: `${SITE_URL}/${lang}`,
+    knowsLanguage: LOCALES,
+  };
   return (
     <html lang={lang} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInit }} />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(personLd) }}
+        />
       </head>
       <body>
         <Header lang={lang} />

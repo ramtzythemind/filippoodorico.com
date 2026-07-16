@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Reveal from "@/components/Reveal";
 import ContactForm from "@/components/ContactForm";
-import { altLanguages, type Lang } from "@/i18n/config";
+import { pageAlternates, pageOpenGraph, type Lang } from "@/i18n/config";
 import { getDict } from "@/i18n/dictionaries";
 
 export async function generateMetadata({
@@ -14,7 +14,8 @@ export async function generateMetadata({
   return {
     title: t.meta.contactTitle,
     description: t.meta.contactDesc,
-    alternates: { languages: altLanguages("/contatti") },
+    alternates: pageAlternates(lang, "/contatti"),
+    openGraph: pageOpenGraph(lang, "/contatti", t.meta.contactTitle, t.meta.contactDesc),
   };
 }
 

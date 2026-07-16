@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Reveal from "@/components/Reveal";
 import Calendar from "@/components/Calendar";
-import { altLanguages, type Lang } from "@/i18n/config";
+import { pageAlternates, pageOpenGraph, type Lang } from "@/i18n/config";
 import { getDict } from "@/i18n/dictionaries";
 
 export async function generateMetadata({
@@ -15,7 +15,8 @@ export async function generateMetadata({
   return {
     title: t.meta.availabilityTitle,
     description: t.meta.availabilityDesc,
-    alternates: { languages: altLanguages("/disponibilita") },
+    alternates: pageAlternates(lang, "/disponibilita"),
+    openGraph: pageOpenGraph(lang, "/disponibilita", t.meta.availabilityTitle, t.meta.availabilityDesc),
   };
 }
 

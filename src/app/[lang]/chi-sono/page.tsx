@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Reveal from "@/components/Reveal";
-import { altLanguages, type Lang } from "@/i18n/config";
+import { pageAlternates, pageOpenGraph, type Lang } from "@/i18n/config";
 import { getDict } from "@/i18n/dictionaries";
 
 export async function generateMetadata({
@@ -14,7 +14,8 @@ export async function generateMetadata({
   return {
     title: t.meta.aboutTitle,
     description: t.meta.aboutDesc,
-    alternates: { languages: altLanguages("/chi-sono") },
+    alternates: pageAlternates(lang, "/chi-sono"),
+    openGraph: pageOpenGraph(lang, "/chi-sono", t.meta.aboutTitle, t.meta.aboutDesc),
   };
 }
 
