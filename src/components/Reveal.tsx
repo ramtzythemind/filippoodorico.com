@@ -1,36 +1,49 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { motion, useReducedMotion } from "motion/react";
+import type { ReactNode } from "react";
 
-/** Fade-in discreto quando l'elemento entra nel viewport. */
+type RevealProps = {
+  children: ReactNode;
+  /** Ritardo in secondi: serve a scaglionare più elementi nella stessa riga. */
+  delay?: number;
+  /** Distanza di partenza in px. Più è piccola, più l'effetto è discreto. */
+  y?: number;
+  className?: string;
+  /** Elemento HTML da renderizzare (default: div). */
+  as?: "div" | "section" | "li" | "p" | "span";
+};
+
+/**
+ * Wrapper riutilizzabile: fade-in + slide-up quando l'elemento entra in
+ * viewport, una sola volta. L'easing è lo stesso usato nei CSS (--ease-out-expo)
+ * così tutto il sito si muove con la stessa "mano".
+ */
 export default function Reveal({
   children,
   delay = 0,
-}: {
-  children: React.ReactNode;
-  delay?: number;
-}) {
-  const ref = useRef<HTMLDivElement>(null);
+  y = 20,
+  className,
+  as = "div",
+}: RevealProps) {
+  const reduceMotion = useReducedMotion();
+  const MotionTag = motion[as];
 
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          el.classList.add("visible");
-          io.disconnect();
-        }
-      },
-      { threshold: 0.12 }
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
+  // Con "riduci movimento" attivo mostriamo il contenuto senza traslazioni.
+  if (reduceMotion) {
+    const Tag = as;
+    return <Tag className={className}>{children}</Tag>;
+  }
 
   return (
-    <div ref={ref} className="reveal" style={delay ? { transitionDelay: `${delay}ms` } : undefined}>
+    <MotionTag
+      className={className}
+      initial={{ opacity: 0, y, filter: "blur(6px)" }}
+      whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+      viewport={{ once: true, margin: "0px 0px -10% 0px" }}
+      transition={{ duration: 0.9, delay, ease: [0.16, 1, 0.3, 1] }}
+    >
       {children}
-    </div>
+    </MotionTag>
   );
 }
