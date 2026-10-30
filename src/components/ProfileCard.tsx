@@ -1,93 +1,75 @@
 "use client";
 
 import Image from "next/image";
-import {
-  AnimatePresence,
-  motion,
-  useMotionTemplate,
-  useMotionValue,
-  useSpring,
-  useTransform,
-  type Variants,
-} from "motion/react";
+import { AnimatePresence, motion, type Variants } from "motion/react";
 import { useEffect, useState, type PointerEvent } from "react";
 import { profile } from "@/data/profile";
-import { CheckIcon, CopyIcon, MailIcon, socialIcons } from "./icons";
+import { ArrowIcon, CheckIcon, CopyIcon, socialIcons } from "./icons";
 import { Telemetry } from "./Telemetry";
 
 const ease = [0.16, 1, 0.3, 1] as const;
 
 const list: Variants = {
   hidden: {},
-  show: { transition: { staggerChildren: 0.08, delayChildren: 0.45 } },
+  show: { transition: { staggerChildren: 0.07, delayChildren: 0.35 } },
 };
 
 const item: Variants = {
-  hidden: { opacity: 0, y: 16, filter: "blur(6px)" },
-  show: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: 0.8, ease } },
+  hidden: { opacity: 0, y: 12 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.9, ease } },
 };
 
 export function ProfileCard({ photo }: { photo: string | null }) {
-  // Tilt 3D che segue il mouse, con un riflesso di luce che si sposta sulla card.
-  const mx = useMotionValue(0.5);
-  const my = useMotionValue(0.5);
-  const sx = useSpring(mx, { stiffness: 140, damping: 18 });
-  const sy = useSpring(my, { stiffness: 140, damping: 18 });
-  const rotateY = useTransform(sx, [0, 1], [-9, 9]);
-  const rotateX = useTransform(sy, [0, 1], [7, -7]);
-  const gx = useTransform(sx, (v) => `${v * 100}%`);
-  const gy = useTransform(sy, (v) => `${v * 100}%`);
-  const glare = useMotionTemplate`radial-gradient(420px circle at ${gx} ${gy}, rgb(255 255 255 / 0.09), transparent 50%)`;
-
+  // Il bordo si illumina dove si trova il mouse: variabili CSS, niente re-render.
   function onMove(e: PointerEvent<HTMLElement>) {
-    if (e.pointerType !== "mouse") return;
     const r = e.currentTarget.getBoundingClientRect();
-    mx.set((e.clientX - r.left) / r.width);
-    my.set((e.clientY - r.top) / r.height);
-  }
-
-  function onLeave() {
-    mx.set(0.5);
-    my.set(0.5);
+    e.currentTarget.style.setProperty("--mx", `${e.clientX - r.left}px`);
+    e.currentTarget.style.setProperty("--my", `${e.clientY - r.top}px`);
   }
 
   return (
-    <div className="w-full max-w-[400px] [perspective:1100px]" data-no-launch>
-      <motion.article
-        initial={{ opacity: 0, y: 48, scale: 0.94, filter: "blur(14px)" }}
-        animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
-        transition={{ duration: 1.2, ease, delay: 0.15 }}
-        style={{ rotateX, rotateY }}
-        onPointerMove={onMove}
-        onPointerLeave={onLeave}
-        className="card relative rounded-[30px] px-6 pb-6 pt-8 sm:px-8 sm:pb-8"
-      >
+    <motion.article
+      initial={{ opacity: 0, y: 24, filter: "blur(10px)" }}
+      animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+      transition={{ duration: 1.3, ease, delay: 0.1 }}
+      onPointerMove={onMove}
+      className="card relative w-full max-w-[440px] rounded-[22px]"
+    >
+      <motion.div variants={list} initial="hidden" animate="show">
         <motion.div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 rounded-[inherit]"
-          style={{ background: glare }}
-        />
+          variants={item}
+          className="flex items-center justify-between border-b border-line px-6 py-3 font-mono text-[10px] uppercase tracking-[0.16em] text-faint"
+        >
+          <span>Profilo / 01</span>
+          <span className="flex items-center gap-2">
+            <span className="size-1.5 rounded-full bg-accent shadow-[0_0_10px_1px] shadow-accent/60" />
+            In formazione
+          </span>
+        </motion.div>
 
-        <motion.div variants={list} initial="hidden" animate="show" className="relative flex flex-col gap-6">
-          <motion.div variants={item}>
+        <div className="flex flex-col gap-7 p-6 sm:p-7">
+          <motion.header variants={item} className="flex items-end gap-5">
             <Avatar photo={photo} />
-          </motion.div>
-
-          <motion.header variants={item} className="text-center">
-            <h1 className="font-display text-[2.15rem] font-semibold leading-[1.05] tracking-[-0.03em] text-fg sm:text-[2.4rem]">
-              {profile.name}
+            <h1 className="pb-0.5 text-[2.1rem] font-medium leading-[0.95] tracking-[-0.045em] text-fg sm:text-[2.4rem]">
+              {profile.name.split(" ").map((part) => (
+                <span key={part} className="block">
+                  {part}
+                </span>
+              ))}
             </h1>
-            <p className="mt-3 text-[15px] text-muted">
-              Aspirante ingegnere <Field />
-            </p>
-            <p className="mt-1 font-mono text-[11px] text-faint">{"// decisione ancora in fase di calcolo…"}</p>
           </motion.header>
+
+          <motion.p variants={item} className="text-[17px] leading-snug text-muted">
+            Aspirante ingegnere <Field />
+            <br />
+            <span className="text-[14px] text-faint">La specializzazione è ancora in fase di calcolo.</span>
+          </motion.p>
 
           <motion.div variants={item}>
             <Telemetry />
           </motion.div>
 
-          <motion.nav variants={item} aria-label="Social" className="grid grid-cols-4 gap-2">
+          <motion.nav variants={item} aria-label="Social" className="-mx-2">
             {profile.socials.map((s) => {
               const Icon = socialIcons[s.id];
               return (
@@ -96,10 +78,12 @@ export function ProfileCard({ photo }: { photo: string | null }) {
                   href={s.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={`social social-${s.id} group flex flex-col items-center gap-1.5 rounded-2xl border border-line bg-white/[0.03] py-3 text-muted transition duration-300 ease-out-expo hover:-translate-y-1 hover:text-fg`}
+                  className="group flex items-center gap-3 rounded-xl px-2 py-2.5 text-[14px] text-muted transition-colors duration-300 hover:bg-white/[0.04] hover:text-fg"
                 >
-                  <Icon className="size-[22px] transition-transform duration-300 ease-out-expo group-hover:scale-110" />
-                  <span className="text-[11px]">{s.label}</span>
+                  <Icon className="size-[17px] shrink-0 text-faint transition-colors group-hover:text-fg" />
+                  <span>{s.label}</span>
+                  <span className="ml-auto truncate font-mono text-[12px] text-faint">{s.handle}</span>
+                  <ArrowIcon className="size-3.5 shrink-0 text-faint transition-all duration-300 ease-out-expo group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent" />
                 </a>
               );
             })}
@@ -108,31 +92,29 @@ export function ProfileCard({ photo }: { photo: string | null }) {
           <motion.div variants={item}>
             <EmailRow />
           </motion.div>
-        </motion.div>
-      </motion.article>
-    </div>
+        </div>
+      </motion.div>
+    </motion.article>
   );
 }
 
 function Avatar({ photo }: { photo: string | null }) {
   return (
-    <div className="relative mx-auto size-[124px]">
-      {/* anello luminoso che ruota + piccolo satellite in orbita attorno alla foto */}
-      <div aria-hidden className="avatar-ring absolute -inset-[3px] animate-spin-slow rounded-full" />
-      <div aria-hidden className="absolute -inset-[18px] animate-orbit">
-        <span className="absolute left-1/2 top-0 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-sky shadow-[0_0_12px_3px] shadow-sky/70" />
-      </div>
-      <div aria-hidden className="absolute -inset-[18px] rounded-full border border-dashed border-white/10" />
-
-      <div className="relative size-full overflow-hidden rounded-full bg-raised ring-[5px] ring-canvas">
-        {photo ? (
-          <Image src={photo} alt={profile.name} fill sizes="124px" priority className="object-cover" />
-        ) : (
-          <span className="grid size-full place-items-center bg-gradient-to-br from-[#1d2a4a] to-[#0d1220] font-display text-4xl font-semibold tracking-tight text-fg">
-            {profile.initials}
-          </span>
-        )}
-      </div>
+    <div className="relative size-[92px] shrink-0 overflow-hidden rounded-2xl bg-raised ring-1 ring-line-strong">
+      {photo ? (
+        <Image
+          src={photo}
+          alt={profile.name}
+          fill
+          sizes="92px"
+          priority
+          className="object-cover grayscale transition duration-700 hover:grayscale-0"
+        />
+      ) : (
+        <span className="grid size-full place-items-center bg-gradient-to-b from-[#1c1c20] to-[#111113] font-mono text-xl tracking-[0.08em] text-muted">
+          {profile.initials}
+        </span>
+      )}
     </div>
   );
 }
@@ -142,20 +124,20 @@ function Field() {
   const [i, setI] = useState(0);
 
   useEffect(() => {
-    const id = setInterval(() => setI((v) => (v + 1) % profile.fields.length), 2600);
+    const id = setInterval(() => setI((v) => (v + 1) % profile.fields.length), 2800);
     return () => clearInterval(id);
   }, []);
 
   return (
-    <span className="relative inline-flex overflow-hidden align-bottom">
+    <span className="relative inline-flex overflow-hidden pr-1 align-bottom">
       <AnimatePresence mode="popLayout" initial={false}>
         <motion.span
           key={profile.fields[i]}
-          initial={{ y: "110%", opacity: 0 }}
+          initial={{ y: "100%", opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
-          exit={{ y: "-110%", opacity: 0 }}
-          transition={{ duration: 0.55, ease }}
-          className="text-gradient font-medium"
+          exit={{ y: "-100%", opacity: 0 }}
+          transition={{ duration: 0.6, ease }}
+          className="font-serif text-[21px] italic text-fg"
         >
           {profile.fields[i]}
         </motion.span>
@@ -178,19 +160,19 @@ function EmailRow() {
   }
 
   return (
-    <div className="flex items-center gap-2 rounded-2xl border border-line bg-white/[0.03] p-1.5 pl-3.5">
-      <MailIcon className="size-[18px] shrink-0 text-faint" />
+    <div className="flex items-stretch overflow-hidden rounded-xl bg-fg text-canvas">
       <a
         href={`mailto:${profile.email}`}
-        className="min-w-0 flex-1 truncate text-[13px] text-muted transition-colors hover:text-fg"
+        className="flex min-w-0 flex-1 flex-col px-4 py-2.5 transition-colors hover:bg-white"
       >
-        {profile.email}
+        <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-black/45">Scrivimi</span>
+        <span className="truncate text-[13.5px] font-medium">{profile.email}</span>
       </a>
       <button
         type="button"
         onClick={copy}
         aria-label={copied ? "Email copiata" : "Copia email"}
-        className="grid size-9 shrink-0 place-items-center rounded-xl bg-white/[0.06] text-muted transition hover:bg-white/[0.1] hover:text-fg active:scale-90"
+        className="grid w-12 shrink-0 place-items-center border-l border-black/10 text-black/60 transition hover:bg-white hover:text-black active:scale-95"
       >
         <AnimatePresence mode="wait" initial={false}>
           <motion.span
@@ -200,7 +182,7 @@ function EmailRow() {
             exit={{ scale: 0.5, opacity: 0 }}
             transition={{ duration: 0.18 }}
           >
-            {copied ? <CheckIcon className="size-4 text-mint" /> : <CopyIcon className="size-4" />}
+            {copied ? <CheckIcon className="size-4 text-accent" /> : <CopyIcon className="size-4" />}
           </motion.span>
         </AnimatePresence>
       </button>

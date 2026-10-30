@@ -1,326 +1,162 @@
 "use client";
 
-import { Line, Stars, Trail } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useReducedMotion } from "motion/react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
-
-const FOV = 45;
-const CAM_Z = 9;
-
-/** Metà dell'altezza visibile a una certa profondità z. */
-const halfHeightAt = (z: number) => Math.tan(THREE.MathUtils.degToRad(FOV / 2)) * (CAM_Z - z);
 
 /** Posizione del mouse normalizzata (-1..1), letta da window: la card copre il canvas. */
 const pointer = { x: 0, y: 0 };
 
 /* -------------------------------------------------------------------------- */
-/* Camera: segue il mouse con un leggero parallasse                            */
+/* Campo di flusso: curve di livello di un rumore che scorre lentamente,       */
+/* come le isobare di una galleria del vento. Il cursore fa da "ostacolo".     */
 /* -------------------------------------------------------------------------- */
 
-function Rig() {
-  useFrame(({ camera }, dt) => {
-    const k = 1 - Math.exp(-dt * 2.2);
-    camera.position.x += (pointer.x * 0.9 - camera.position.x) * k;
-    camera.position.y += (pointer.y * 0.55 - camera.position.y) * k;
-    camera.lookAt(0, 0, 0);
-  });
-  return null;
-}
-
-/* -------------------------------------------------------------------------- */
-/* Pianeta con atmosfera, griglia "blueprint" e un satellite in orbita          */
-/* -------------------------------------------------------------------------- */
-
-const atmosphereVertex = /* glsl */ `
-  varying vec3 vNormal;
-  varying vec3 vView;
+const vertex = /* glsl */ `
+  varying vec2 vUv;
   void main() {
-    vec4 mv = modelViewMatrix * vec4(position, 1.0);
-    vNormal = normalize(normalMatrix * normal);
-    vView = normalize(-mv.xyz);
-    gl_Position = projectionMatrix * mv;
+    vUv = uv;
+    gl_Position = vec4(position.xy, 0.0, 1.0);
   }
 `;
 
-const atmosphereFragment = /* glsl */ `
-  uniform vec3 uColor;
-  varying vec3 vNormal;
-  varying vec3 vView;
+const fragment = /* glsl */ `
+  uniform float uTime;
+  uniform float uAspect;
+  uniform vec2 uMouse;
+  uniform vec3 uAccent;
+  varying vec2 vUv;
+
+  // Simplex noise 3D (Ashima Arts / Stefan Gustavson)
+  vec4 permute(vec4 x) { return mod(((x * 34.0) + 1.0) * x, 289.0); }
+  vec4 taylorInvSqrt(vec4 r) { return 1.79284291400159 - 0.85373472095314 * r; }
+  float snoise(vec3 v) {
+    const vec2 C = vec2(1.0 / 6.0, 1.0 / 3.0);
+    const vec4 D = vec4(0.0, 0.5, 1.0, 2.0);
+    vec3 i = floor(v + dot(v, C.yyy));
+    vec3 x0 = v - i + dot(i, C.xxx);
+    vec3 g = step(x0.yzx, x0.xyz);
+    vec3 l = 1.0 - g;
+    vec3 i1 = min(g.xyz, l.zxy);
+    vec3 i2 = max(g.xyz, l.zxy);
+    vec3 x1 = x0 - i1 + C.xxx;
+    vec3 x2 = x0 - i2 + 2.0 * C.xxx;
+    vec3 x3 = x0 - 1.0 + 3.0 * C.xxx;
+    i = mod(i, 289.0);
+    vec4 p = permute(permute(permute(
+      i.z + vec4(0.0, i1.z, i2.z, 1.0)) +
+      i.y + vec4(0.0, i1.y, i2.y, 1.0)) +
+      i.x + vec4(0.0, i1.x, i2.x, 1.0));
+    float n_ = 1.0 / 7.0;
+    vec3 ns = n_ * D.wyz - D.xzx;
+    vec4 j = p - 49.0 * floor(p * ns.z * ns.z);
+    vec4 x_ = floor(j * ns.z);
+    vec4 y_ = floor(j - 7.0 * x_);
+    vec4 x = x_ * ns.x + ns.yyyy;
+    vec4 y = y_ * ns.x + ns.yyyy;
+    vec4 h = 1.0 - abs(x) - abs(y);
+    vec4 b0 = vec4(x.xy, y.xy);
+    vec4 b1 = vec4(x.zw, y.zw);
+    vec4 s0 = floor(b0) * 2.0 + 1.0;
+    vec4 s1 = floor(b1) * 2.0 + 1.0;
+    vec4 sh = -step(h, vec4(0.0));
+    vec4 a0 = b0.xzyw + s0.xzyw * sh.xxyy;
+    vec4 a1 = b1.xzyw + s1.xzyw * sh.zzww;
+    vec3 p0 = vec3(a0.xy, h.x);
+    vec3 p1 = vec3(a0.zw, h.y);
+    vec3 p2 = vec3(a1.xy, h.z);
+    vec3 p3 = vec3(a1.zw, h.w);
+    vec4 norm = taylorInvSqrt(vec4(dot(p0, p0), dot(p1, p1), dot(p2, p2), dot(p3, p3)));
+    p0 *= norm.x; p1 *= norm.y; p2 *= norm.z; p3 *= norm.w;
+    vec4 m = max(0.6 - vec4(dot(x0, x0), dot(x1, x1), dot(x2, x2), dot(x3, x3)), 0.0);
+    m = m * m;
+    return 42.0 * dot(m * m, vec4(dot(p0, x0), dot(p1, x1), dot(p2, x2), dot(p3, x3)));
+  }
+
+  float fbm(vec3 p) {
+    float v = 0.0;
+    float a = 0.5;
+    for (int i = 0; i < 4; i++) {
+      v += a * snoise(p);
+      p *= 2.02;
+      a *= 0.5;
+    }
+    return v;
+  }
+
+  float isoline(float v, float width) {
+    float f = abs(fract(v) - 0.5);
+    float w = fwidth(v) * width;
+    return 1.0 - smoothstep(0.5 - w, 0.5, f);
+  }
+
   void main() {
-    float f = pow(1.0 - max(dot(vNormal, vView), 0.0), 2.6);
-    gl_FragColor = vec4(uColor, f * 0.9);
+    vec2 p = (vUv - 0.5) * vec2(uAspect, 1.0);
+    vec2 m = uMouse * 0.5 * vec2(uAspect, 1.0);
+
+    // il cursore spinge via il campo, come un corpo immerso nel flusso
+    vec2 d = p - m;
+    float r = length(d);
+    float push = exp(-r * r * 9.0);
+    p += normalize(d + 1e-4) * push * 0.08;
+
+    float t = uTime * 0.035;
+    vec2 flow = vec2(t * 1.6, 0.0); // il campo scorre lentamente verso destra
+    vec2 q = vec2(fbm(vec3(p * 0.9 - flow, t)), fbm(vec3(p * 0.9 + 4.7 - flow, t)));
+    float h = fbm(vec3(p * 0.85 + q * 0.75 - flow, t * 1.4));
+
+    float minor = isoline(h * 16.0, 1.0);
+    float major = isoline(h * 16.0 / 4.0, 1.4);
+
+    float vignette = smoothstep(1.25, 0.15, length((vUv - 0.5) * vec2(uAspect * 0.8, 1.0)));
+    float ink = (minor * 0.075 + major * 0.16) * vignette;
+
+    vec3 base = vec3(0.039, 0.039, 0.043);
+    vec3 line = mix(vec3(0.92), uAccent, smoothstep(0.42, 0.0, r) * 0.9);
+    vec3 col = base + line * ink * (1.0 + push * 1.5);
+
+    gl_FragColor = vec4(col, 1.0);
   }
 `;
 
-function Planet({ pace }: { pace: number }) {
-  const { size } = useThree();
-  const body = useRef<THREE.Group>(null);
+function FlowField({ pace }: { pace: number }) {
+  const size = useThree((s) => s.size);
+  const material = useRef<THREE.ShaderMaterial>(null);
+  const mouse = useRef(new THREE.Vector2(0, 0));
 
-  const z = -5;
-  const h = halfHeightAt(z);
-  const w = h * (size.width / size.height);
-  const r = THREE.MathUtils.clamp(w * 0.36, 2.2, 3.4);
-
-  const uniforms = useMemo(() => ({ uColor: { value: new THREE.Color("#5b8cff") } }), []);
-
-  useFrame((_, dt) => {
-    if (body.current) body.current.rotation.y += dt * 0.05 * pace;
-  });
-
-  return (
-    <group position={[-w * 0.6, -h * 0.66, z]}>
-      <group ref={body} rotation={[0.35, 0, 0.25]}>
-        <mesh>
-          <sphereGeometry args={[r, 64, 64]} />
-          <meshStandardMaterial color="#1c2d5a" roughness={0.9} metalness={0.05} />
-        </mesh>
-        <mesh>
-          <sphereGeometry args={[r * 1.004, 36, 18]} />
-          <meshBasicMaterial color="#7aa2ff" wireframe transparent opacity={0.07} />
-        </mesh>
-      </group>
-
-      <mesh>
-        <sphereGeometry args={[r * 1.14, 64, 64]} />
-        <shaderMaterial
-          vertexShader={atmosphereVertex}
-          fragmentShader={atmosphereFragment}
-          uniforms={uniforms}
-          transparent
-          depthWrite={false}
-          blending={THREE.AdditiveBlending}
-        />
-      </mesh>
-
-      <Satellite radius={r * 1.55} pace={pace} />
-    </group>
-  );
-}
-
-function circlePoints(radius: number, segments = 128) {
-  return new THREE.EllipseCurve(0, 0, radius, radius)
-    .getPoints(segments)
-    .map((p) => new THREE.Vector3(p.x, p.y, 0));
-}
-
-function Satellite({ radius, pace }: { radius: number; pace: number }) {
-  const orbit = useRef<THREE.Group>(null);
-  const craft = useRef<THREE.Group>(null);
-  const points = useMemo(() => circlePoints(radius), [radius]);
-
-  useFrame((_, dt) => {
-    if (orbit.current) orbit.current.rotation.z += dt * 0.32 * pace;
-    if (craft.current) craft.current.rotation.x += dt * 0.6 * pace;
-  });
-
-  return (
-    <group rotation={[1.15, -0.35, 0.3]}>
-      <Line points={points} color="#7aa2ff" lineWidth={1} transparent opacity={0.22} dashed dashSize={0.18} gapSize={0.12} />
-      <group ref={orbit}>
-        <group ref={craft} position={[radius, 0, 0]} scale={0.85}>
-          {/* corpo dorato */}
-          <mesh>
-            <boxGeometry args={[0.22, 0.22, 0.32]} />
-            <meshStandardMaterial color="#d9a441" metalness={0.8} roughness={0.35} />
-          </mesh>
-          {/* pannelli solari */}
-          {[-1, 1].map((side) => (
-            <group key={side} position={[0, side * 0.46, 0]}>
-              <mesh>
-                <boxGeometry args={[0.2, 0.6, 0.012]} />
-                <meshStandardMaterial color="#244a9e" metalness={0.6} roughness={0.25} emissive="#0d2b7a" emissiveIntensity={0.4} />
-              </mesh>
-              <mesh position={[0, -side * 0.17, 0]}>
-                <boxGeometry args={[0.02, 0.12, 0.02]} />
-                <meshStandardMaterial color="#9aa4b5" metalness={0.9} roughness={0.3} />
-              </mesh>
-            </group>
-          ))}
-          {/* antenna */}
-          <mesh position={[0, 0, 0.24]} rotation={[Math.PI / 2, 0, 0]}>
-            <coneGeometry args={[0.1, 0.1, 20, 1, true]} />
-            <meshStandardMaterial color="#e8ecf2" metalness={0.5} roughness={0.4} side={THREE.DoubleSide} />
-          </mesh>
-          <mesh position={[0, 0, 0.3]}>
-            <sphereGeometry args={[0.025, 12, 12]} />
-            <meshBasicMaterial color="#ff5a5a" toneMapped={false} />
-          </mesh>
-        </group>
-      </group>
-    </group>
-  );
-}
-
-/* -------------------------------------------------------------------------- */
-/* Orbite ellittiche attorno alla card, con "sonde" che lasciano una scia       */
-/* -------------------------------------------------------------------------- */
-
-const ORBITS = [
-  { a: 4.3, b: 2.8, rotation: [1.2, 0.25, 0.35], speed: 0.42, offset: 0, color: "#7aa2ff" },
-  { a: 5.2, b: 3.4, rotation: [1.35, -0.4, -0.55], speed: 0.3, offset: 2.1, color: "#4ef0b0" },
-  { a: 3.6, b: 3.3, rotation: [0.6, 0.9, 0.1], speed: 0.55, offset: 4.2, color: "#c4a6ff" },
-] as const;
-
-function Orbits({ pace }: { pace: number }) {
-  const { size } = useThree();
-  const scale = THREE.MathUtils.clamp((size.width / size.height) * 0.75 + 0.35, 0.7, 1);
-
-  return (
-    <group scale={scale}>
-      {ORBITS.map((o, i) => (
-        <Orbit key={i} {...o} pace={pace} />
-      ))}
-    </group>
-  );
-}
-
-function Orbit({
-  a,
-  b,
-  rotation,
-  speed,
-  offset,
-  color,
-  pace,
-}: (typeof ORBITS)[number] & { pace: number }) {
-  const probe = useRef<THREE.Mesh>(null);
-  const t = useRef(offset);
-  const points = useMemo(
-    () => new THREE.EllipseCurve(0, 0, a, b).getPoints(160).map((p) => new THREE.Vector3(p.x, p.y, 0)),
-    [a, b],
+  const uniforms = useMemo(
+    () => ({
+      uTime: { value: 0 },
+      uAspect: { value: 1 },
+      uMouse: { value: new THREE.Vector2(0, 0) },
+      uAccent: { value: new THREE.Color("#ff6a2b") },
+    }),
+    [],
   );
 
   useFrame((_, dt) => {
-    t.current += dt * speed * pace;
-    probe.current?.position.set(Math.cos(t.current) * a, Math.sin(t.current) * b, 0);
+    const u = material.current?.uniforms;
+    if (!u) return;
+    const k = 1 - Math.exp(-dt * 3);
+    mouse.current.x += (pointer.x - mouse.current.x) * k;
+    mouse.current.y += (pointer.y - mouse.current.y) * k;
+    u.uTime.value += dt * pace;
+    u.uAspect.value = size.width / size.height;
+    u.uMouse.value.copy(mouse.current);
   });
 
   return (
-    <group rotation={rotation as unknown as [number, number, number]}>
-      <Line points={points} color={color} lineWidth={1} transparent opacity={0.16} />
-      <Trail width={0.9} length={7} color={color} attenuation={(w) => w * w}>
-        <mesh ref={probe} position={[Math.cos(offset) * a, Math.sin(offset) * b, 0]}>
-          <sphereGeometry args={[0.055, 16, 16]} />
-          <meshBasicMaterial color={color} toneMapped={false} />
-        </mesh>
-      </Trail>
-    </group>
-  );
-}
-
-/* -------------------------------------------------------------------------- */
-/* Razzi: si lanciano cliccando ovunque (tranne sulla card)                     */
-/* -------------------------------------------------------------------------- */
-
-type RocketSpec = { id: number; x: number; drift: number };
-
-function Rocket({ spec, onDone }: { spec: RocketSpec; onDone: (id: number) => void }) {
-  const ref = useRef<THREE.Group>(null);
-  const flame = useRef<THREE.Group>(null);
-  const t = useRef(0);
-  const h = halfHeightAt(0.5);
-  const startY = -h - 1.2;
-
-  useFrame((_, dt) => {
-    const g = ref.current;
-    if (!g) return;
-    t.current += dt;
-    const s = t.current;
-
-    g.position.set(spec.x + spec.drift * s * s * 0.18, startY + s * 1.1 + s * s * 1.5, 0.5);
-    g.rotation.z = -spec.drift * s * 0.12;
-
-    if (flame.current) {
-      const f = 0.85 + Math.random() * 0.4;
-      flame.current.scale.set(1, f, 1);
-    }
-
-    if (g.position.y > h + 3) onDone(spec.id);
-  });
-
-  return (
-    <Trail width={1.6} length={5} color="#ffb067" attenuation={(w) => w * w * w}>
-      <group ref={ref} position={[spec.x, startY, 0.5]} scale={0.85}>
-        <mesh position={[0, 0.35, 0]}>
-          <cylinderGeometry args={[0.11, 0.13, 0.55, 24]} />
-          <meshStandardMaterial color="#f2f4f8" metalness={0.3} roughness={0.35} />
-        </mesh>
-        <mesh position={[0, 0.75, 0]}>
-          <coneGeometry args={[0.11, 0.26, 24]} />
-          <meshStandardMaterial color="#ff5a3c" metalness={0.2} roughness={0.4} />
-        </mesh>
-        <mesh position={[0, 0.45, 0.11]}>
-          <sphereGeometry args={[0.04, 16, 16]} />
-          <meshStandardMaterial color="#7aa2ff" emissive="#3a66ff" emissiveIntensity={0.6} />
-        </mesh>
-        {[0, 1, 2].map((i) => {
-          const angle = (i / 3) * Math.PI * 2;
-          return (
-            <mesh key={i} position={[Math.sin(angle) * 0.14, 0.13, Math.cos(angle) * 0.14]} rotation={[0, angle, 0]}>
-              <boxGeometry args={[0.02, 0.2, 0.13]} />
-              <meshStandardMaterial color="#ff5a3c" roughness={0.5} />
-            </mesh>
-          );
-        })}
-        <group ref={flame} position={[0, 0.07, 0]}>
-          <mesh position={[0, -0.2, 0]} rotation={[Math.PI, 0, 0]}>
-            <coneGeometry args={[0.09, 0.36, 16]} />
-            <meshBasicMaterial color="#ff9a3c" toneMapped={false} transparent opacity={0.9} />
-          </mesh>
-          <mesh position={[0, -0.13, 0]} rotation={[Math.PI, 0, 0]}>
-            <coneGeometry args={[0.05, 0.2, 16]} />
-            <meshBasicMaterial color="#fff2c4" toneMapped={false} />
-          </mesh>
-        </group>
-      </group>
-    </Trail>
-  );
-}
-
-function Launcher({ auto }: { auto: boolean }) {
-  const get = useThree((s) => s.get);
-  const [rockets, setRockets] = useState<RocketSpec[]>([]);
-  const nextId = useRef(0);
-
-  useEffect(() => {
-    const launch = (nx: number) => {
-      const id = nextId.current++;
-      const { width, height } = get().size;
-      const x = nx * halfHeightAt(0.5) * (width / height);
-      const drift = (Math.random() - 0.5) * 1.2 - nx * 0.4;
-      setRockets((rs) => [...rs.slice(-7), { id, x, drift }]);
-    };
-
-    const onDown = (e: globalThis.PointerEvent) => {
-      if ((e.target as Element | null)?.closest("a, button, [data-no-launch]")) return;
-      launch((e.clientX / window.innerWidth) * 2 - 1);
-    };
-    window.addEventListener("pointerdown", onDown);
-
-    const timers: ReturnType<typeof setTimeout>[] = [];
-    let interval: ReturnType<typeof setInterval> | undefined;
-    if (auto) {
-      timers.push(setTimeout(() => launch(0.55), 2200));
-      interval = setInterval(() => launch((Math.random() * 2 - 1) * 0.8), 13_000);
-    }
-
-    return () => {
-      window.removeEventListener("pointerdown", onDown);
-      timers.forEach(clearTimeout);
-      clearInterval(interval);
-    };
-  }, [auto, get]);
-
-  const remove = (id: number) => setRockets((rs) => rs.filter((r) => r.id !== id));
-
-  return (
-    <>
-      {rockets.map((r) => (
-        <Rocket key={r.id} spec={r} onDone={remove} />
-      ))}
-    </>
+    <mesh frustumCulled={false}>
+      <planeGeometry args={[2, 2]} />
+      <shaderMaterial
+        ref={material}
+        vertexShader={vertex}
+        fragmentShader={fragment}
+        uniforms={uniforms}
+        depthWrite={false}
+      />
+    </mesh>
   );
 }
 
@@ -328,9 +164,11 @@ function Launcher({ auto }: { auto: boolean }) {
 
 export default function Scene() {
   const reduced = useReducedMotion();
-  const pace = reduced ? 0.15 : 1;
 
   useEffect(() => {
+    // parte da un punto "fuori scena", così all'avvio il campo non ha buchi al centro
+    pointer.x = 0.9;
+    pointer.y = 0.9;
     const onMove = (e: globalThis.PointerEvent) => {
       pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
       pointer.y = -((e.clientY / window.innerHeight) * 2 - 1);
@@ -340,19 +178,8 @@ export default function Scene() {
   }, []);
 
   return (
-    <Canvas
-      camera={{ position: [0, 0, CAM_Z], fov: FOV }}
-      dpr={[1, 2]}
-      gl={{ antialias: true, alpha: true }}
-      aria-hidden
-    >
-      <ambientLight intensity={0.14} />
-      <directionalLight position={[6, 4, 5]} intensity={2.6} color="#fff1dc" />
-      <Stars radius={70} depth={45} count={4000} factor={3.2} saturation={0} fade speed={reduced ? 0 : 0.7} />
-      <Rig />
-      <Planet pace={pace} />
-      <Orbits pace={pace} />
-      <Launcher auto={!reduced} />
+    <Canvas dpr={[1, 1.5]} gl={{ antialias: false, alpha: false }} aria-hidden>
+      <FlowField pace={reduced ? 0.1 : 1} />
     </Canvas>
   );
 }

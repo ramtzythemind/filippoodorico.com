@@ -4,7 +4,7 @@ import { motion } from "motion/react";
 import { profile } from "@/data/profile";
 import { useNow } from "@/lib/useNow";
 
-/** Scritte "da mission control" negli angoli dello schermo. */
+/** Cornice da tavola tecnica: crocini agli angoli, sigla e ora locale. */
 export function Hud() {
   const now = useNow(1000);
   const time =
@@ -16,23 +16,36 @@ export function Hud() {
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      transition={{ duration: 1.2, delay: 1 }}
-      className="pointer-events-none fixed inset-0 z-20 font-mono text-[10.5px] uppercase tracking-[0.18em] text-faint"
+      transition={{ duration: 1.4, delay: 0.9 }}
+      className="pointer-events-none fixed inset-0 z-20 font-mono text-[10px] uppercase tracking-[0.18em] text-faint"
     >
-      <div className="absolute left-4 top-4 sm:left-6 sm:top-5">
-        <span className="text-muted">FO-08</span> / mission control
+      <Mark className="left-3 top-3 sm:left-5 sm:top-5" />
+      <Mark className="right-3 top-3 sm:right-5 sm:top-5" />
+      <Mark className="bottom-3 left-3 sm:bottom-5 sm:left-5" />
+      <Mark className="bottom-3 right-3 sm:bottom-5 sm:right-5" />
+
+      <div className="absolute left-8 top-[18px] sm:left-11 sm:top-[26px]">
+        <span className="text-muted">{profile.initials}</span>
+        <span className="mx-2">—</span>Portfolio
       </div>
-      <div className="absolute right-4 top-4 flex items-center gap-2 sm:right-6 sm:top-5">
-        <span className="relative flex size-1.5">
-          <span className="absolute inset-0 animate-ping rounded-full bg-mint/70" />
-          <span className="relative size-1.5 rounded-full bg-mint" />
-        </span>
-        <span className="tabular-nums">{time}</span>
-        <span className="hidden sm:inline">· {profile.location}</span>
+      <div className="absolute right-8 top-[18px] tabular-nums sm:right-11 sm:top-[26px]">
+        {profile.location} <span className="mx-1">·</span> <span className="text-muted">{time}</span>
       </div>
-      <div className="absolute inset-x-0 bottom-4 text-center normal-case tracking-[0.06em] sm:bottom-5">
-        clicca ovunque per lanciare un razzo ↑
+      <div className="absolute bottom-[18px] left-8 hidden sm:bottom-[26px] sm:left-11 sm:block">
+        Scala 1:1
+      </div>
+      <div className="absolute bottom-[18px] right-8 hidden sm:bottom-[26px] sm:right-11 sm:block">
+        Rev. {new Date().getFullYear()}
       </div>
     </motion.div>
+  );
+}
+
+function Mark({ className }: { className: string }) {
+  return (
+    <span aria-hidden className={`absolute size-3 ${className}`}>
+      <span className="absolute left-1/2 top-0 h-full w-px -translate-x-1/2 bg-white/25" />
+      <span className="absolute left-0 top-1/2 h-px w-full -translate-y-1/2 bg-white/25" />
+    </span>
   );
 }
