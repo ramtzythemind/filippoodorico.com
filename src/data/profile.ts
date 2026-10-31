@@ -1,25 +1,22 @@
 /**
- * Tutti i contenuti del sito in un solo posto.
- * La foto va in `public/me.jpg` (o .png/.webp): se manca, la card mostra le iniziali.
+ * All site content in one place.
+ * The photo goes in `public/me.jpg` (or .png/.webp): if missing, the card shows the initials.
  */
 
 export const profile = {
   name: "Filippo Odorico",
   initials: "FO",
-  /** YYYY-MM-DD — da qui vengono calcolati età e countdown al compleanno. */
   birthDate: "2008-04-26",
-  location: "Italia",
+  location: "Italy",
   timeZone: "Europe/Rome",
   email: "filippo.odorico@vdxtechnologies.com",
   site: "https://filippoodorico.com",
-  /** Le specializzazioni tra cui sto ancora scegliendo: ruotano nella card. */
-  fields: ["aerospaziale", "meccatronico"],
+  /** The fields I am still choosing between. */
+  fields: ["aerospace", "mechatronics"],
   socials: [
     { id: "github", label: "GitHub", href: "https://github.com/ramtzythemind", handle: "@ramtzythemind" },
-    // TODO: sostituisci con il tuo profilo, es. https://www.linkedin.com/in/<username>
-    { id: "linkedin", label: "LinkedIn", href: "https://www.linkedin.com/", handle: "" },
-    // TODO: sostituisci con il tuo profilo, es. https://x.com/<username>
-    { id: "x", label: "X", href: "https://x.com/", handle: "" },
+    { id: "linkedin", label: "LinkedIn", href: "https://www.linkedin.com/in/filippo-odorico/", handle: "Filippo Odorico" },
+    { id: "x", label: "X", href: "https://x.com/ramtzyTheMind", handle: "ramtzyTheMind" },
     { id: "instagram", label: "Instagram", href: "https://www.instagram.com/filippo_odorico", handle: "@filippo_odorico" },
   ],
 } as const;

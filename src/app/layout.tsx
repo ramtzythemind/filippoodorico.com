@@ -1,39 +1,32 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
+import { DM_Sans, JetBrains_Mono } from "next/font/google";
 import { profile } from "@/data/profile";
 import "./globals.css";
 
-const geist = Geist({ subsets: ["latin"], display: "swap", variable: "--font-geist" });
-const geistMono = Geist_Mono({ subsets: ["latin"], display: "swap", variable: "--font-geist-mono" });
-const instrument = Instrument_Serif({
-  subsets: ["latin"],
-  weight: "400",
-  style: ["normal", "italic"],
-  display: "swap",
-  variable: "--font-instrument",
-});
+const sans = DM_Sans({ subsets: ["latin"], display: "swap", variable: "--font-dm-sans" });
+const mono = JetBrains_Mono({ subsets: ["latin"], display: "swap", variable: "--font-jetbrains" });
 
-const title = `${profile.name} — aspirante ingegnere aerospaziale / meccatronico`;
+const title = `${profile.name} · aspiring aerospace or mechatronics engineer`;
 const description =
-  "Il portfolio di Filippo Odorico: 18 anni, aspirante ingegnere aerospaziale o meccatronico (la decisione è ancora in fase di calcolo).";
+  "Filippo Odorico, Italian student working toward aerospace or mechatronics engineering. Contact, GitHub and socials.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(profile.site),
   title,
   description,
   authors: [{ name: profile.name, url: profile.site }],
-  openGraph: { type: "website", url: profile.site, title, description, siteName: profile.name, locale: "it_IT" },
+  openGraph: { type: "website", url: profile.site, title, description, siteName: profile.name, locale: "en_US" },
   twitter: { card: "summary", title, description },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0a0a0b",
+  themeColor: "#020308",
   colorScheme: "dark",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="it" className={`${geist.variable} ${geistMono.variable} ${instrument.variable}`}>
+    <html lang="en" className={`${sans.variable} ${mono.variable}`}>
       <body>{children}</body>
     </html>
   );

@@ -3,9 +3,9 @@
 import { useCallback, useSyncExternalStore } from "react";
 
 /**
- * Timestamp corrente aggiornato ogni `step` ms.
- * Sul server (e durante l'hydration) vale `null`: così l'HTML statico non
- * "congela" l'età al momento della build e non ci sono mismatch.
+ * Current timestamp, refreshed every `step` ms.
+ * It is `null` on the server (and during hydration), so the static HTML never
+ * freezes the age at build time and there are no mismatches.
  */
 export function useNow(step = 1000): number | null {
   const subscribe = useCallback(

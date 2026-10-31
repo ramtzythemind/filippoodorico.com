@@ -6,28 +6,25 @@ import { useNow } from "@/lib/useNow";
 
 const [, BIRTH_M, BIRTH_D] = profile.birthDate.split("-");
 
-/** Scheda tecnica: età (con quella "esatta" che scorre), compleanno, base. */
+/** Age, birthday with countdown, location. */
 export function Telemetry() {
-  const now = useNow(50);
+  const now = useNow(60_000);
   const age = now === null ? null : ageAt(new Date(now));
 
   return (
-    <dl className="border-t border-line text-[14px]">
-      <Row label="Età">
-        <span className="text-fg">{age ? `${age.years} anni` : "··"}</span>
-        <span className="ml-3 font-mono text-[11.5px] tabular-nums text-faint">
-          {age ? age.exact.toFixed(8) : ""}
-        </span>
+    <dl className="border-b border-line-strong text-[14px]">
+      <Row label="Age">
+        <span className="text-fg">{age ? `${age.years} years` : "··"}</span>
       </Row>
-      <Row label="Compleanno">
+      <Row label="Birthday">
         <span className="text-fg">
           {BIRTH_D}.{BIRTH_M}
         </span>
         <span className="ml-3 font-mono text-[11.5px] tabular-nums text-faint">
-          {age ? (age.isBirthday ? "oggi" : `T−${age.daysToNext}g`) : ""}
+          {age ? (age.isBirthday ? "today" : `T−${age.daysToNext}d`) : ""}
         </span>
       </Row>
-      <Row label="Base">
+      <Row label="Based in">
         <span className="text-fg">{profile.location}</span>
       </Row>
     </dl>
@@ -36,7 +33,7 @@ export function Telemetry() {
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="flex items-baseline border-b border-line py-2.5">
+    <div className="flex items-baseline border-b border-line px-6 py-2.5 last:border-b-0">
       <dt className="w-28 shrink-0 font-mono text-[10px] uppercase tracking-[0.16em] text-faint">{label}</dt>
       <dd className="flex min-w-0 items-baseline">{children}</dd>
     </div>
