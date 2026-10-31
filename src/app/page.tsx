@@ -16,13 +16,13 @@ export default async function Home() {
   const activity = await getActivity();
 
   return (
-    <main className="relative min-h-dvh overflow-hidden">
+    <main className="relative flex min-h-dvh flex-col overflow-x-hidden">
       <div aria-hidden className="starfield pointer-events-none fixed inset-0" />
-      <CommitField activity={activity} />
       <div aria-hidden className="grain pointer-events-none fixed inset-0 z-30" />
-      <div className="relative z-10 grid min-h-dvh place-items-center px-4 py-16">
+      <div className="relative z-10 grid flex-1 place-items-center px-4 pt-12 pb-4">
         <ProfileCard photo={findPhoto()} />
       </div>
+      <CommitField activity={activity} />
     </main>
   );
 }

@@ -4,7 +4,8 @@ import { useEffect, useRef } from "react";
 import type { Activity, Push } from "@/lib/github";
 
 /**
- * Background: the last year of GitHub contributions drawn as a star chart.
+ * The last year of GitHub contributions drawn as a star chart, in a band below the card
+ * so no column ever sits behind it.
  * Each column is a week, each star a contribution. On load a cursor sweeps the year
  * left to right and lights the columns up; then it passes again every so often, and
  * wherever there was a push it leaves a pulse with the repo name.
@@ -125,6 +126,7 @@ export function CommitField({ activity }: { activity: Activity }) {
     // chart geometry
     let left = 0;
     let colW = 0;
+    let top = 0;
     let base = 0;
     let pitch = 6;
     let perRow = 1;
@@ -142,8 +144,8 @@ export function CommitField({ activity }: { activity: Activity }) {
 
     function layout() {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      w = window.innerWidth;
-      h = window.innerHeight;
+      w = canvas!.clientWidth;
+      h = canvas!.clientHeight;
       canvas!.width = Math.round(w * dpr);
       canvas!.height = Math.round(h * dpr);
       ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -154,13 +156,14 @@ export function CommitField({ activity }: { activity: Activity }) {
 
       const narrow = w < 640;
       cols = weeks(data, narrow ? 26 : 53);
-      const margin = narrow ? 28 : 88;
+      const margin = narrow ? 20 : Math.min(88, w * 0.06);
       left = margin;
       colW = (w - margin * 2) / cols.length;
-      base = Math.round(h * (narrow ? 0.9 : 0.84));
+      top = 22; // room for the cursor label
+      base = h - 44; // room for months and legend
       pitch = narrow ? 5 : 6;
 
-      const rows = Math.floor((base - h * 0.16) / pitch);
+      const rows = Math.max(1, Math.floor((base - top - 8) / pitch));
       const max = Math.max(1, ...cols.map((c) => c.count));
       const maxPerRow = Math.max(1, Math.floor((colW - 4) / pitch));
       perRow = Math.min(maxPerRow, Math.max(1, Math.ceil(max / (rows * 0.8))));
@@ -269,7 +272,6 @@ export function CommitField({ activity }: { activity: Activity }) {
     }
 
     function drawSweep(x: number) {
-      const top = h * 0.12;
       const g = ctx!.createLinearGradient(x - 120, 0, x, 0);
       g.addColorStop(0, rgba(HOT, 0));
       g.addColorStop(1, rgba(HOT, 0.05));
@@ -305,7 +307,7 @@ export function CommitField({ activity }: { activity: Activity }) {
 
         const a = p < 0.15 ? p / 0.15 : 1 - clamp01((p - 0.6) / 0.4);
         ctx!.fillStyle = rgba(HOT, 0.9 * a);
-        const y = Math.min(base - 70, r.top - 14);
+        const y = Math.max(top, Math.min(base - 40, r.top - 14));
         ctx!.fillRect(Math.round(r.x), y, 1, base - 6 - y);
         const flip = r.x + 120 > w;
         ctx!.textAlign = flip ? "right" : "left";
@@ -339,11 +341,11 @@ export function CommitField({ activity }: { activity: Activity }) {
     layout();
     start();
 
-    const onResize = () => {
+    const resize = new ResizeObserver(() => {
       layout();
       if (reduced) start();
-    };
-    window.addEventListener("resize", onResize);
+    });
+    resize.observe(canvas);
 
     // Every two minutes, check for a new push: if there is one, pulse the latest column.
     const poll = setInterval(async () => {
@@ -370,11 +372,18 @@ export function CommitField({ activity }: { activity: Activity }) {
     return () => {
       cancelAnimationFrame(raf);
       clearInterval(poll);
-      window.removeEventListener("resize", onResize);
+      resize.disconnect();
     };
   }, [activity]);
 
-  return <canvas ref={ref} aria-hidden className="pointer-events-none fixed inset-0 size-full animate-fade-in" />;
+  if (activity.days.length === 0) return null;
+  return (
+    <canvas
+      ref={ref}
+      aria-hidden
+      className="pointer-events-none relative block h-[clamp(190px,30vh,320px)] w-full shrink-0 animate-fade-in"
+    />
+  );
 }
 
 function easeInOut(t: number) {
