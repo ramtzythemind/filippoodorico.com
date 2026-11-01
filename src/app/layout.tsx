@@ -6,9 +6,9 @@ import "./globals.css";
 const sans = DM_Sans({ subsets: ["latin"], display: "swap", variable: "--font-dm-sans" });
 const mono = JetBrains_Mono({ subsets: ["latin"], display: "swap", variable: "--font-jetbrains" });
 
-const title = `${profile.name} · aspiring aerospace or mechatronics engineer`;
+const title = `${profile.name} · aspiring aerospace engineer`;
 const description =
-  "Filippo Odorico, Italian student working toward aerospace or mechatronics engineering. Contact, GitHub and socials.";
+  "Filippo Odorico, Italian student working toward aerospace engineering. Contact, GitHub and socials.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(profile.site),
