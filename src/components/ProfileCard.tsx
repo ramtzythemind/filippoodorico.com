@@ -14,7 +14,7 @@ export function ProfileCard({ photo }: { photo: string | null }) {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.8, delay: 0.4 }}
-      className="w-full max-w-[420px] border border-line-strong bg-canvas"
+      className="w-full max-w-[420px] border border-line-strong bg-canvas/90 backdrop-blur-md"
     >
       <header className="flex items-end gap-5 border-b border-line-strong p-6">
         <Avatar photo={photo} />

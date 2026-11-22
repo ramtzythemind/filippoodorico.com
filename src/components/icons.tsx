@@ -79,7 +79,18 @@ export function ArrowIcon(props: IconProps) {
   );
 }
 
+
+export function VdxIcon(props: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden {...stroke} {...props}>
+      <path d="M4 19V5l8 9 8-9v14" />
+      <path d="M4 19h16" />
+    </svg>
+  );
+}
+
 export const socialIcons: Record<SocialId, (props: IconProps) => React.JSX.Element> = {
+  vdx: VdxIcon,
   github: GitHubIcon,
   linkedin: LinkedInIcon,
   x: XIcon,

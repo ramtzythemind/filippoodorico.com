@@ -14,6 +14,7 @@ export const profile = {
   /** The fields I am still choosing between. */
   fields: ["aerospace", "mechatronics"],
   socials: [
+    { id: "vdx", label: "VDX Technologies", href: "https://vdxtechnologies.com", handle: "vdxtechnologies.com" },
     { id: "github", label: "GitHub", href: "https://github.com/ramtzythemind", handle: "@ramtzythemind" },
     { id: "linkedin", label: "LinkedIn", href: "https://www.linkedin.com/in/filippo-odorico/", handle: "Filippo Odorico" },
     { id: "x", label: "X", href: "https://x.com/ramtzyTheMind", handle: "ramtzyTheMind" },
