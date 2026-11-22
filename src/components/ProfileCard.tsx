@@ -14,12 +14,12 @@ export function ProfileCard({ photo }: { photo: string | null }) {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.8, delay: 0.4 }}
-      className="w-full max-w-[420px] border border-line-strong bg-canvas/90 backdrop-blur-md"
+      className="w-full max-w-[420px] sm:max-w-[440px] border border-line-strong bg-canvas/95 backdrop-blur-md"
     >
-      <header className="flex items-end gap-5 border-b border-line-strong p-6">
+      <header className="flex flex-col items-center gap-4 border-b border-line-strong p-5 text-center sm:flex-row sm:items-end sm:gap-5 sm:p-6 sm:text-left">
         <Avatar photo={photo} />
         <div className="min-w-0">
-          <h1 className="text-[2rem] font-medium leading-[0.95] tracking-[-0.04em] text-fg sm:text-[2.25rem]">
+          <h1 className="text-[1.75rem] font-medium leading-[0.95] tracking-[-0.04em] text-fg sm:text-[2rem] md:text-[2.25rem]">
             {profile.name.split(" ").map((part) => (
               <span key={part} className="block">
                 {part}
@@ -43,11 +43,11 @@ export function ProfileCard({ photo }: { photo: string | null }) {
               href={s.href}
               target="_blank"
               rel="noopener noreferrer"
-              className="group flex items-center gap-3 border-b border-line px-6 py-2.5 text-[14px] text-muted transition-colors last:border-b-0 hover:text-fg"
+              className="group flex items-center gap-3 border-b border-line px-4 py-2.5 text-[13px] sm:px-6 sm:text-[14px] text-muted transition-colors last:border-b-0 hover:text-fg"
             >
               <Icon className="size-4 shrink-0 text-faint group-hover:text-fg" />
               <span>{s.label}</span>
-              <span className="ml-auto truncate font-mono text-[12px] text-faint">{s.handle}</span>
+              <span className="ml-auto truncate font-mono text-[11px] text-faint sm:text-[12px]">{s.handle}</span>
               <ArrowIcon className="size-3.5 shrink-0 text-faint transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent" />
             </a>
           );

@@ -20,10 +20,14 @@ export default async function Home() {
     <main className="relative flex min-h-dvh flex-col overflow-x-hidden">
       <EarthHorizon />
       <div aria-hidden className="grain pointer-events-none fixed inset-0 z-30" />
-      <div className="relative z-10 grid flex-1 place-items-center px-4 pt-12 pb-4">
+
+      <div className="relative z-10 flex flex-1 flex-col items-center justify-center px-4 pb-[22vh] pt-10 sm:px-6 sm:pb-[26vh] sm:pt-16 md:pb-[28vh]">
         <ProfileCard photo={findPhoto()} />
       </div>
-      <CommitField activity={activity} />
+
+      <div className="relative z-10 w-full">
+        <CommitField activity={activity} />
+      </div>
     </main>
   );
 }
