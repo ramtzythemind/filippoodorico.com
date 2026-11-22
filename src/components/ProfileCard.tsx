@@ -14,9 +14,9 @@ export function ProfileCard({ photo }: { photo: string | null }) {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.8, delay: 0.4 }}
-      className="w-full max-w-[420px] sm:max-w-[440px] border border-line-strong bg-canvas/95 backdrop-blur-md"
+      className="w-full max-w-[min(100%,420px)] border border-line-strong bg-canvas/95 backdrop-blur-md sm:max-w-[440px]"
     >
-      <header className="flex flex-col items-center gap-4 border-b border-line-strong p-5 text-center sm:flex-row sm:items-end sm:gap-5 sm:p-6 sm:text-left">
+      <header className="flex flex-col items-center gap-4 border-b border-line-strong p-4 text-center sm:flex-row sm:items-end sm:gap-5 sm:p-6 sm:text-left">
         <Avatar photo={photo} />
         <div className="min-w-0">
           <h1 className="text-[1.75rem] font-medium leading-[0.95] tracking-[-0.04em] text-fg sm:text-[2rem] md:text-[2.25rem]">
@@ -43,7 +43,7 @@ export function ProfileCard({ photo }: { photo: string | null }) {
               href={s.href}
               target="_blank"
               rel="noopener noreferrer"
-              className="group flex items-center gap-3 border-b border-line px-4 py-2.5 text-[13px] sm:px-6 sm:text-[14px] text-muted transition-colors last:border-b-0 hover:text-fg"
+              className="group flex items-center gap-2.5 border-b border-line px-4 py-2.5 text-[13px] text-muted transition-colors last:border-b-0 hover:text-fg sm:gap-3 sm:px-6 sm:text-[14px]"
             >
               <Icon className="size-4 shrink-0 text-faint group-hover:text-fg" />
               <span>{s.label}</span>
@@ -90,7 +90,7 @@ function EmailRow() {
     <div className="flex items-stretch bg-fg text-canvas">
       <a
         href={`mailto:${profile.email}`}
-        className="flex min-w-0 flex-1 flex-col px-6 py-3 transition-colors hover:bg-white"
+        className="flex min-w-0 flex-1 flex-col px-4 py-3 transition-colors hover:bg-white sm:px-6"
       >
         <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-black/45">Email me</span>
         <span className="truncate text-[13.5px] font-medium">{profile.email}</span>

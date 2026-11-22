@@ -21,7 +21,7 @@ export default async function Home() {
       <EarthHorizon />
       <div aria-hidden className="grain pointer-events-none fixed inset-0 z-30" />
 
-      <div className="relative z-10 flex flex-1 flex-col items-center justify-center px-4 pb-[22vh] pt-10 sm:px-6 sm:pb-[26vh] sm:pt-16 md:pb-[28vh]">
+      <div className="relative z-10 mx-auto flex w-full max-w-lg flex-1 flex-col items-center justify-center px-4 pb-[18vh] pt-8 sm:px-6 sm:pb-[22vh] sm:pt-12 md:pb-[24vh] lg:pt-16">
         <ProfileCard photo={findPhoto()} />
       </div>
 

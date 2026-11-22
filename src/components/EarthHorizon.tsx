@@ -1,31 +1,26 @@
 "use client";
 
 /**
- * Static high-definition Earth arc that spans the full viewport width
- * from the left edge to the right edge at the bottom of the page.
+ * Static high-definition Earth curvature.
+ * The image is a proper limb of the planet; we scale it so the arc
+ * runs from the left edge to the right edge of the viewport.
  */
 export function EarthHorizon() {
   return (
     <div
       aria-hidden
       className="pointer-events-none fixed inset-x-0 bottom-0 z-0 overflow-hidden"
-      style={{ height: "clamp(160px, 38vh, 480px)" }}
+      style={{ height: "clamp(120px, 32vh, 400px)" }}
     >
-      <div className="absolute inset-0 flex items-end justify-center">
-        <img
-          src="/earth.jpg"
-          alt=""
-          draggable={false}
-          className="h-[180%] w-[180%] max-w-none select-none object-cover sm:h-[160%] sm:w-[160%] md:h-[150%] md:w-[140%]"
-          style={{
-            clipPath: "ellipse(55% 85% at 50% 100%)",
-            transform: "translateY(12%)",
-          }}
-        />
-      </div>
+      <img
+        src="/earth-horizon.jpg"
+        alt=""
+        draggable={false}
+        className="absolute bottom-0 left-1/2 h-[118%] w-[135%] max-w-none -translate-x-1/2 select-none object-cover object-bottom sm:h-[112%] sm:w-[125%] md:h-[108%] md:w-[118%] lg:w-[112%]"
+      />
 
-      {/* Soft gradient so the top of the arc fades cleanly into space */}
-      <div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#020308] via-[#020308]/70 to-transparent" />
+      {/* Soft top fade into the black background */}
+      <div className="absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-[#020308] to-transparent sm:h-20 md:h-24" />
     </div>
   );
 }

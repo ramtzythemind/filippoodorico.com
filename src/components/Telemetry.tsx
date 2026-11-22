@@ -33,8 +33,8 @@ export function Telemetry() {
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="flex items-baseline border-b border-line px-6 py-2.5 last:border-b-0">
-      <dt className="w-28 shrink-0 font-mono text-[10px] uppercase tracking-[0.16em] text-faint">{label}</dt>
+    <div className="flex items-baseline border-b border-line px-4 py-2.5 last:border-b-0 sm:px-6">
+      <dt className="w-24 shrink-0 font-mono text-[10px] uppercase tracking-[0.14em] text-faint sm:w-28 sm:tracking-[0.16em]">{label}</dt>
       <dd className="flex min-w-0 items-baseline">{children}</dd>
     </div>
   );
