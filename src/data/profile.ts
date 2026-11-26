@@ -11,8 +11,7 @@ export const profile = {
   timeZone: "Europe/Rome",
   email: "filippo.odorico@vdxtechnologies.com",
   site: "https://filippoodorico.com",
-  /** The fields I am still choosing between. */
-  fields: ["aerospace", "mechatronics"],
+  role: "Mechatronic Engineering Student",
   socials: [
     { id: "vdx", label: "VDX Technologies", href: "https://vdxtechnologies.com", handle: "vdxtechnologies.com" },
     { id: "github", label: "GitHub", href: "https://github.com/ramtzythemind", handle: "@ramtzythemind" },

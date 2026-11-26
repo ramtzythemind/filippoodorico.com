@@ -27,7 +27,7 @@ export function ProfileCard({ photo }: { photo: string | null }) {
             ))}
           </h1>
           <p className="mt-3 text-[15px] leading-snug text-muted">
-            Aspiring {profile.fields.join(" or ")} engineer.
+            {profile.role}
           </p>
         </div>
       </header>
@@ -63,7 +63,7 @@ function Avatar({ photo }: { photo: string | null }) {
   return (
     <div className="relative size-[88px] shrink-0 overflow-hidden border border-line-strong bg-raised">
       {photo ? (
-        <Image src={photo} alt={profile.name} fill sizes="88px" priority className="object-cover" />
+        <Image src={photo} alt={profile.name} fill sizes="88px" preload className="object-cover" />
       ) : (
         <span className="grid size-full place-items-center font-mono text-xl tracking-[0.08em] text-muted">
           {profile.initials}

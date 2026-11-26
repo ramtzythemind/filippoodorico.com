@@ -46,33 +46,6 @@ body {
   background: rgb(255 106 43 / 0.35);
 }
 
-/* Distant star field behind the chart: a few tiled layers of tiny dots at different
-   sizes and brightness, so it never reads as a grid. */
-.starfield {
-  background-color: var(--color-canvas);
-  background-image:
-    radial-gradient(1px 1px at 23px 41px, rgb(255 255 255 / 0.55), transparent 70%),
-    radial-gradient(1px 1px at 131px 87px, rgb(214 228 255 / 0.4), transparent 70%),
-    radial-gradient(1.5px 1.5px at 201px 163px, rgb(255 244 228 / 0.45), transparent 70%),
-    radial-gradient(1px 1px at 67px 211px, rgb(176 200 255 / 0.35), transparent 70%),
-    radial-gradient(1px 1px at 289px 29px, rgb(255 255 255 / 0.3), transparent 70%),
-    radial-gradient(1px 1px at 97px 307px, rgb(255 255 255 / 0.25), transparent 70%),
-    radial-gradient(2px 2px at 331px 271px, rgb(214 228 255 / 0.5), transparent 70%),
-    radial-gradient(1px 1px at 251px 337px, rgb(255 214 168 / 0.3), transparent 70%),
-    radial-gradient(ellipse at 50% 40%, rgb(40 52 90 / 0.18), transparent 70%);
-  background-size:
-    347px 353px,
-    419px 401px,
-    463px 479px,
-    383px 397px,
-    521px 509px,
-    443px 457px,
-    577px 563px,
-    499px 487px,
-    100% 100%;
-  mask-image: radial-gradient(ellipse at center, #000 40%, rgb(0 0 0 / 0.35) 100%);
-}
-
 /* Light grain over everything, so it doesn't look flat and digital. */
 .grain::after {
   content: "";
