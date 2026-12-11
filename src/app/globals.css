@@ -1,66 +1,31 @@
 @import "tailwindcss";
 
-/* ---------------------------------------------------------------------------
-   Design tokens: deep space black, starlight ink, one orange accent.
---------------------------------------------------------------------------- */
-@theme {
-  --color-canvas: #020308;
-  --color-raised: #080a12;
-  --color-line: rgb(220 228 255 / 0.08);
-  --color-line-strong: rgb(220 228 255 / 0.14);
-
-  --color-fg: #eef0f6;
-  --color-muted: #a3a8b6;
-  --color-faint: #626878;
-
-  --color-accent: #ff6a2b;
-
-  --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, monospace;
-
-  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
-
-  --animate-fade-in: fade-in 2.4s var(--ease-out-expo) both;
-
-  @keyframes fade-in {
-    from {
-      opacity: 0;
-    }
-  }
-}
-
-html {
-  background: var(--color-canvas);
-  color-scheme: dark;
+:root {
+  --bg: #000000;
+  --fg: #ededee;
+  --muted: #8a8a8c;
+  --border: #1a1a1a;
 }
 
 body {
-  min-height: 100dvh;
-  background: var(--color-canvas);
-  color: var(--color-fg);
-  font-family: var(--font-sans);
-  -webkit-font-smoothing: antialiased;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: "Inter Tight", system-ui, sans-serif;
+  font-weight: 300;
+}
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 4rem;
+  -webkit-text-size-adjust: 100%;
 }
 
-::selection {
-  background: rgb(255 106 43 / 0.35);
-}
-
-/* Light grain over everything, so it doesn't look flat and digital. */
-.grain::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  opacity: 0.05;
-  mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.001ms !important;
-    animation-iteration-count: 1 !important;
+@media (min-width: 48rem) {
+  html {
+    scroll-padding-top: 4.5rem;
   }
+}
+
+body {
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
 }

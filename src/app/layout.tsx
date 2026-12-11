@@ -1,41 +1,32 @@
 import type { Metadata, Viewport } from "next";
-import { DM_Sans, JetBrains_Mono } from "next/font/google";
-import { profile } from "@/data/profile";
 import "./globals.css";
 
-const sans = DM_Sans({ subsets: ["latin"], display: "swap", variable: "--font-dm-sans" });
-const mono = JetBrains_Mono({ subsets: ["latin"], display: "swap", variable: "--font-jetbrains" });
-
-const title = `${profile.name} · ${profile.role}`;
-const description = `${profile.name}, ${profile.role.toLowerCase()} based in ${profile.location}. GitHub activity, contacts and socials.`;
-const x = profile.socials.find((s) => s.id === "x")?.handle;
-
 export const metadata: Metadata = {
-  metadataBase: new URL(profile.site),
-  title,
-  description,
-  applicationName: profile.name,
-  authors: [{ name: profile.name, url: profile.site }],
-  creator: profile.name,
-  keywords: [profile.name, "Filippo", "Odorico", "mechatronic engineering student", "mechatronics student", "mechatronics", "mechatronic engineering", "engineering", "VDX Technologies", "Italy"],
-  alternates: { canonical: "/" },
-  robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large" } },
-  openGraph: { type: "profile", url: "/", title, description, siteName: profile.name, locale: "en_US", firstName: "Filippo", lastName: "Odorico" },
-  twitter: { card: "summary_large_image", title, description, ...(x ? { creator: `@${x}` } : {}) },
-  formatDetection: { email: false, telephone: false, address: false },
+  title: "Filippo Odorico",
+  description: "Studente di ingegneria elettronica. Fondatore di VDX Technologies.",
 };
 
 export const viewport: Viewport = {
-  themeColor: "#020308",
-  colorScheme: "dark",
   width: "device-width",
   initialScale: 1,
-  viewportFit: "cover",
+  themeColor: "#000000",
 };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return (
-    <html lang="en" className={`${sans.variable} ${mono.variable}`}>
+    <html lang="it">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@200;300;400;500&display=swap"
+          rel="stylesheet"
+        />
+      </head>
       <body>{children}</body>
     </html>
   );

@@ -1,31 +1,36 @@
-# filippoodorico.com
+This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
-Personal developer portfolio — Next.js 16 (App Router, RSC), Tailwind CSS v4, Motion.
+## Getting Started
 
-## Dev
+First, run the development server:
 
 ```bash
-npm install
 npm run dev
+# or
+yarn dev
+# or
+pnpm dev
+# or
+bun dev
 ```
 
-## Contenuti
+Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
-- `src/data/profile.ts` — bio, email, progetti in evidenza, stack, principi.
-- `src/lib/github.ts` — dati live da GitHub (profilo, repo, linguaggi, roadmap letta dal README, contributi).
+You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
-La home è statica con ISR. **Ogni nuova repo pubblica compare da sola** nella sezione
-Open source: entro 10 minuti con `GITHUB_TOKEN`, entro un'ora senza.
+This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
-- Escluse in automatico: fork, repo archiviate e la repo del README di profilo.
-- Per nascondere una repo pubblica: aggiungile il topic GitHub `portfolio-hide`.
-- Descrizione e topic della repo diventano testo e tag della card: compilali su GitHub.
-- La roadmap di CurveDB si aggiorna spuntando le checkbox `- [x]` nel suo README.
+## Learn More
 
-## Variabili d'ambiente
+To learn more about Next.js, take a look at the following resources:
 
-Vedi `.env.example`. `GITHUB_TOKEN` è opzionale: senza, il grafico dei contributi non viene mostrato.
+- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
+- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
 
-## Scorciatoie
+You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
 
-`⌘K` / `Ctrl+K` apre la command palette.
+## Deploy on Vercel
+
+The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+
+Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
